@@ -29,16 +29,54 @@ function resolveChatCompletionsUrl(rawUrl: string): string {
   return `${trimmed}/chat/completions`;
 }
 
+function normalizeTurnsForProvider(messages: ChatMessage[]): ChatMessage[] {
+  const systemMessages: ChatMessage[] = [];
+  const mergedTurns: ChatMessage[] = [];
+
+  for (const msg of messages) {
+    if (msg.role === 'system') {
+      systemMessages.push(msg);
+      continue;
+    }
+
+    const last = mergedTurns[mergedTurns.length - 1];
+    if (last && last.role === msg.role) {
+      last.content = `${last.content}\n${msg.content}`;
+    } else {
+      mergedTurns.push({ role: msg.role, content: msg.content });
+    }
+  }
+
+  // Gemini requires the first non-system turn to be from the user
+  while (mergedTurns.length > 0 && mergedTurns[0].role === 'assistant') {
+    mergedTurns.shift();
+  }
+
+  return [...systemMessages, ...mergedTurns];
+}
+
+function extractApiErrorMessage(raw: unknown, status: number): string {
+  if (Array.isArray(raw) && raw.length > 0) {
+    const first = raw[0] as ChatCompletionResponse | undefined;
+    if (first?.error?.message) return first.error.message;
+  } else if (raw && typeof raw === 'object') {
+    const obj = raw as ChatCompletionResponse;
+    if (obj.error?.message) return obj.error.message;
+  }
+  return `HTTP ${status}`;
+}
+
 async function callChatCompletion(
   config: Pick<AgentConfig, 'aiApiUrl' | 'aiModel'>,
   messages: ChatMessage[],
   options: { temperature: number; maxTokens: number }
 ): Promise<string> {
   if (!env.AI_API_KEY) {
-    throw new Error('AI_API_KEY is not configured.');
+    throw new Error('AI_API_KEY (or GEMINI_API_KEY) is not configured.');
   }
 
   const endpoint = resolveChatCompletionsUrl(config.aiApiUrl);
+  const normalizedMessages = normalizeTurnsForProvider(messages);
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
@@ -47,19 +85,20 @@ async function callChatCompletion(
     },
     body: JSON.stringify({
       model: config.aiModel,
-      messages,
+      messages: normalizedMessages,
       temperature: options.temperature,
       max_tokens: options.maxTokens,
     }),
   });
 
-  const data = (await response.json().catch(() => ({}))) as ChatCompletionResponse;
+  const rawData = (await response.json().catch(() => ({}))) as unknown;
 
   if (!response.ok) {
-    const details = data.error?.message ?? `HTTP ${response.status}`;
+    const details = extractApiErrorMessage(rawData, response.status);
     throw new Error(`AI API request failed: ${details}`);
   }
 
+  const data = rawData as ChatCompletionResponse;
   const content = data.choices?.[0]?.message?.content?.trim();
   if (!content) {
     throw new Error('AI API returned an empty response.');
@@ -103,7 +142,7 @@ export async function generateAiReply(
 
   return callChatCompletion(config, messages, {
     temperature: 0.75,
-    maxTokens: 450,
+    maxTokens: 1024,
   });
 }
 
@@ -174,7 +213,7 @@ Rules:
 
   const updatedSummary = await callChatCompletion(config, memoryPrompt, {
     temperature: 0.25,
-    maxTokens: 450,
+    maxTokens: 1024,
   });
 
   const updatedContact = await prisma.contact.update({

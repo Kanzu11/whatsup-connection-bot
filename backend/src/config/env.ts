@@ -15,9 +15,11 @@ export const env = {
   WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN ?? '',
   WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID ?? '',
   WHATSAPP_API_VERSION: process.env.WHATSAPP_API_VERSION ?? 'v21.0',
-  AI_API_URL: process.env.AI_API_URL ?? 'https://api.openai.com/v1/chat/completions',
-  AI_API_KEY: process.env.AI_API_KEY ?? '',
-  AI_MODEL: process.env.AI_MODEL ?? 'gpt-4o-mini',
+  AI_API_URL:
+    process.env.AI_API_URL ??
+    'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+  AI_API_KEY: process.env.AI_API_KEY || process.env.GEMINI_API_KEY || '',
+  AI_MODEL: process.env.AI_MODEL ?? 'gemini-2.5-flash',
   WHISPER_API_URL:
     process.env.WHISPER_API_URL ?? 'https://api.groq.com/openai/v1/audio/transcriptions',
   WHISPER_API_KEY: process.env.WHISPER_API_KEY ?? '',

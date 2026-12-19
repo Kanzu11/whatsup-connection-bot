@@ -77,7 +77,7 @@ export function PersonalityModal({
               Agent Personality Settings
             </h2>
             <p className="mt-0.5 text-[12.5px] text-slate-500">
-              Configure tone, boundaries, slang/emoji style, and OpenAI-compatible provider.
+              Configure tone, boundaries, slang/emoji style, and Google Gemini / OpenAI-compatible provider.
             </p>
           </div>
           <button
@@ -136,7 +136,7 @@ export function PersonalityModal({
                     required
                     value={aiApiUrl}
                     onChange={(e) => setAiApiUrl(e.target.value)}
-                    placeholder="https://api.openai.com/v1/chat/completions"
+                    placeholder="https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
                     className="glass-input h-10 w-full rounded-xl px-3.5 text-[13px] text-slate-800"
                   />
                 </div>
@@ -154,7 +154,7 @@ export function PersonalityModal({
                     required
                     value={aiModel}
                     onChange={(e) => setAiModel(e.target.value)}
-                    placeholder="gpt-4o-mini"
+                    placeholder="gemini-2.5-flash"
                     className="glass-input h-10 w-full rounded-xl px-3.5 text-[13px] text-slate-800"
                   />
                 </div>

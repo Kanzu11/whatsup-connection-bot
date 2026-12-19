@@ -68,7 +68,7 @@ whatsup/
 - Node.js `>= 20` (tested on Node 22)
 - A [Neon](https://neon.tech) PostgreSQL database
 - A Meta Developer App with **WhatsApp Business Cloud API** enabled
-- An OpenAI-compatible chat API key (OpenAI, OpenRouter, Groq, Together, etc.)
+- A **Google Gemini** API key from [Google AI Studio](https://aistudio.google.com/apikey) (or any OpenAI-compatible chat API key)
 - A Whisper API key (Groq or OpenAI) for voice message transcription
 
 ### Backend
@@ -84,7 +84,9 @@ Fill in `backend/.env`:
 - `WHATSAPP_VERIFY_TOKEN`: any secret string you also paste into Meta Webhooks
 - `WHATSAPP_ACCESS_TOKEN`: permanent or temporary Meta Graph API token
 - `WHATSAPP_PHONE_NUMBER_ID`: from Meta App → WhatsApp → API Setup
-- `AI_API_URL`, `AI_API_KEY`, `AI_MODEL`: OpenAI-compatible endpoint and credentials
+- `AI_API_URL`: `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
+- `AI_API_KEY`: your Google Gemini API key (`AIzaSy...`, or set `GEMINI_API_KEY`)
+- `AI_MODEL`: `gemini-2.5-flash`
 - `WHISPER_API_URL`, `WHISPER_API_KEY`, `WHISPER_MODEL`: Groq (`https://api.groq.com/openai/v1/audio/transcriptions` + `whisper-large-v3-turbo`) or OpenAI (`https://api.openai.com/v1/audio/transcriptions` + `whisper-1`)
 
 Push the Prisma schema to Neon and start the dev server:
@@ -169,7 +171,9 @@ npx prisma studio
    - `WHATSAPP_ACCESS_TOKEN`
    - `WHATSAPP_PHONE_NUMBER_ID`
    - `WHATSAPP_API_VERSION` (`v21.0`)
-   - `AI_API_URL`, `AI_API_KEY`, `AI_MODEL`
+   - `AI_API_URL` (`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`)
+   - `AI_API_KEY` (your Gemini API key from Google AI Studio — `GEMINI_API_KEY` is also accepted)
+   - `AI_MODEL` (`gemini-2.5-flash`)
    - `WHISPER_API_URL`, `WHISPER_API_KEY`, `WHISPER_MODEL`
 5. Deploy. Render natively supports WebSockets for Socket.IO.
 6. Update your Meta WhatsApp Webhook Callback URL to `https://<your-render-service>.onrender.com/webhook`.
