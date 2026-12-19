@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Sender {
+  USER
+  AI
+  ADMIN
+}
+
+enum MediaType {
+  TEXT
+  AUDIO
+}
+
+model Contact {
+  id             String    @id @default(cuid())
+  phoneNumber    String    @unique
+  name           String?
+  profileSummary String    @default("") @db.Text
+  isAiPaused     Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  messages       Message[]
+}
+
+model Message {
+  id                String    @id @default(cuid())
+  contactId         String
+  contact           Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  sender            Sender
+  content           String    @db.Text
+  mediaType         MediaType @default(TEXT)
+  whatsappMessageId String?   @unique
+  createdAt         DateTime  @default(now())
+
+  @@index([contactId, createdAt])
+}
+
+model AgentConfig {
+  id           Int      @id @default(1)
+  systemPrompt String   @db.Text
+  aiApiUrl     String
+  aiModel      String
+  updatedAt    DateTime @updatedAt
+}
